@@ -72,8 +72,12 @@ These are rules for a modern Python project using uv.
 
 ## Python Version
 
-Write for Python 3.11-3.13. Do NOT write code to support earlier versions of Python.
-Always use modern Python practices appropriate for Python 3.11-3.13.
+Write for Python 3.10 through the latest GA Python release. Maintain strict 3.10
+compatibility, using shims such as `typing-extensions` when needed. GitHub Actions will
+enforce this matrix; prefer running Python 3.10 locally to catch issues sooner.
+
+Always use modern Python practices appropriate for Python 3.10-3.13, adding shims only
+when necessary.
 
 Always use full type annotations, generics, and other modern practices.
 
@@ -163,6 +167,8 @@ Always use full type annotations, generics, and other modern practices.
 
 - For longer tests put them in a file like `tests/test_somename.py` in the `tests/`
   directory (or `tests/module_name/test_somename.py` file for a submodule).
+- Maintain a strict testing posture: all changes must be covered by relevant tests and
+  `make lint` and `make test` must be clean before changes are considered done.
 
 - For simple tests, prefer inline functions in the original code file below a `## Tests`
   comment. This keeps the tests easy to maintain and close to the code.
@@ -355,6 +361,9 @@ x is 5`. That is redundant.
 
 - When changing code in a library or general function, if a change to an API or library
   will break backward compatibility, MENTION THIS to the user.
+
+- Once we reach version 1.0, interfaces are locked. Avoid breaking changes and plan
+  new behavior via additive, backward-compatible extensions.
 
 - DO NOT implement additional code for backward compatiblity (such as extra methods or
   variable aliases or comments about backward compatibility) UNLESS the user has
