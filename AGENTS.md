@@ -95,7 +95,7 @@ Always use full type annotations, generics, and other modern practices.
   # Install all dependencies:
   make install
 
-  # Run linting (with ruff) and type checking (with basedpyright).
+  # Run linting (with ruff) and type checking (with mypy in strict mode).
   # Note when you run this, ruff will auto-format and sort imports, resolving any
   # linter warnings about import ordering:
   make lint
@@ -117,12 +117,12 @@ Always use full type annotations, generics, and other modern practices.
 
 ## General Development Practices
 
-- Be sure to resolve the pyright (basedpyright) linter errors as you develop and make
+- Be sure to resolve the mypy (strict) type checker errors as you develop and make
   changes.
 
-- If type checker errors are hard to resolve, you may add a comment `# pyright: ignore`
-  to disable Pyright warnings or errors but ONLY if you know they are not a real problem
-  and are difficult to fix.
+- If type checker errors are hard to resolve, you may add a comment
+  `# type: ignore[error-code]` to silence them but ONLY if you know they are not a real
+  problem and are difficult to fix. Prefer fixing the code or adjusting types first.
 
 - In special cases you may consider disabling it globally it in pyproject.toml but YOU
   MUST ASK FOR CONFIRMATION from the user before globally disabling lint or type checker
@@ -347,8 +347,9 @@ x is 5`. That is redundant.
 
   In general, the user can just call the enclosed objects methods, reducing code bloat.
 
-- If a function does not use a parameter, but it should still be present, you can use `#
-pyright: ignore[reportUnusedParameter]` in a comment to suppress the linter warning.
+- If a function does not use a parameter but it should still be present, prefix the name
+  with an underscore to silence unused-parameter warnings. Avoid ignore comments unless
+  strictly necessary.
 
 ## Guidelines for Backward Compatibility
 
