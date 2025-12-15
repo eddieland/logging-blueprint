@@ -5,4 +5,6 @@ This is the root of the `logging-conf` package.
 
 from __future__ import annotations
 
-__all__ = ()
+from logging_conf.conf import EnvLoggingConfig
+
+__all__ = ("EnvLoggingConfig",)
