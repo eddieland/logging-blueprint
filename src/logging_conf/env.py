@@ -10,7 +10,6 @@ class Env(str, Enum):
     """Well-known environment variable keys."""
 
     PY_LOG = "PY_LOG"
-    PY_LOG_LEVEL = "PY_LOG_LEVEL"
     PY_LOG_FMT = "PY_LOG_FMT"
     PY_LOG_DATEFMT = "PY_LOG_DATEFMT"
     PY_LOG_STREAM = "PY_LOG_STREAM"
