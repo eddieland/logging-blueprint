@@ -201,6 +201,12 @@ x is 5`. That is redundant.
   It is typically simpler to use simple assertions and put the checks inside the test.
   This is also preferable because then simple tests have no explicit pytest dependencies
   and can be placed in code anywhere.
+- For realistic flows, run isolated subprocesses that execute temporary scripts copied
+  from `tests/resources/examples` instead of relying on installed entry points.
+- Use pytest tempdir factories (`tmp_path`/`tmp_path_factory`) to create per-test
+  working directories for those subprocess runs so the repo stays untouched.
+- Avoid pytest’s `monkeypatch`; prefer `from unittest import mock` with context managers
+  to keep patch scope tight.
 
 - DO NOT write trivial tests that test something we know already works, like
   instantiating a Pydantic object.
