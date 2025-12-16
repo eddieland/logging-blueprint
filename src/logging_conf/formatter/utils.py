@@ -59,3 +59,26 @@ def extract_extras(record: logging.LogRecord) -> dict[str, Any]:
         except Exception:
             out[k] = repr(v)
     return out
+
+
+def require_python_json_logger() -> None:
+    """Ensure that the 'python-json-logger' package is installed by importing it.
+
+    This function can be used to check whether the 'python-json-logger' package is available in the current
+    environment. The goal is to provide a simple, consistent error message to users if the package is not installed.
+    There is some start-up overhead to this check, but it's a relatively small price to pay, especially since this
+    should only ever be called once per process.
+
+    Raises:
+        RuntimeError: If the 'python-json-logger' package is not installed.
+    """
+    try:
+        import importlib
+
+        importlib.import_module("pythonjsonlogger.json")
+    except ImportError as exc:  # pragma: no cover - exercised in integration paths
+        msg = (
+            "LogStyle.JSON requires optional dependency 'python-json-logger'. "
+            "Install with `pip install logging-conf[json]` or add python-json-logger to your dependencies."
+        )
+        raise RuntimeError(msg) from exc

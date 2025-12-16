@@ -33,7 +33,7 @@ def test_env_logging_config_from_env_parses_and_defaults() -> None:
         }
     )
 
-    assert env_cfg.directives == "info"
+    assert env_cfg.directives == ""
     assert env_cfg.style == LogStyle.PRETTY
     assert env_cfg.stream == "stdout"
     assert env_cfg.fmt == "%(levelname)s:%(message)s"

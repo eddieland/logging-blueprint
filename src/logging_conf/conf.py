@@ -4,29 +4,35 @@ from __future__ import annotations
 
 import logging
 import logging.config
-import os
 from dataclasses import dataclass
 from typing import (
     Any,
     Dict,
     Final,
     Mapping,
-    MutableMapping,
     Sequence,
     cast,
 )
 
 from logging_conf.directives import parse_directives
+from logging_conf.env import Env, parse_bool
 from logging_conf.formatter.pretty import PrettyFormatter
+from logging_conf.formatter.utils import require_python_json_logger
 from logging_conf.styles import LogStyle, parse_style, resolve_style
+from logging_conf.types import ensure_mutable_mapping
 
 try:
     from typing import Self
 except ImportError:  # pragma: no cover
     from typing_extensions import Self
 
+DEFAULT_PY_LOG: Final = ""
+DEFAULT_PY_LOG_FMT: Final = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+DEFAULT_PY_LOG_DATEFMT: Final = "%Y-%m-%d %H:%M:%S"
+DEFAULT_PY_LOG_STREAM: Final = "stderr"
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class EnvLoggingConfig:
     """Rust-inspired env-driven logging configuration.
 
@@ -40,41 +46,36 @@ class EnvLoggingConfig:
 
     directives: str
     style: LogStyle = LogStyle.AUTO
-    stream: str = "stderr"
-    fmt: str = "%(asctime)s %(levelname)s %(name)s: %(message)s"
-    datefmt: str = "%Y-%m-%d %H:%M:%S"
+    stream: str = DEFAULT_PY_LOG_STREAM
+    fmt: str = DEFAULT_PY_LOG_FMT
+    datefmt: str = DEFAULT_PY_LOG_DATEFMT
     disable_existing_loggers: bool = False
 
     @classmethod
-    def from_env(cls, environ: Mapping[str, str] | None = None) -> Self:
+    def from_env(cls, env: Mapping[str, str] | None = None) -> Self:
         """Create an EnvLoggingConfig from environment variables.
 
         This reads from os.environ by default, but you can also pass in a custom mapping.
 
         Args:
-            environ: Optional custom mapping of env vars to values. If None, we use os.environ.
+            env: Optional custom mapping of env vars to values. If None, we use os.environ.
 
         Returns:
             An EnvLoggingConfig object, populated with values from the environment.
         """
-        env = os.environ if environ is None else environ
+        directives = Env.PY_LOG.get("", env).strip()
 
-        directives = env.get("PY_LOG", "").strip()
-        if not directives:
-            # Reasonable default: INFO (like many Rust env_logger examples)
-            directives = "info"
-
-        style_raw = env.get("PY_LOG_STYLE", "auto").strip().lower()
+        style_raw = Env.PY_LOG_STYLE.get("auto", env).strip().lower()
         style = parse_style(style_raw)
 
-        stream = env.get("PY_LOG_STREAM", "stderr").strip().lower()
+        stream = Env.PY_LOG_STREAM.get(DEFAULT_PY_LOG_STREAM, env).strip().lower()
         if stream not in ("stderr", "stdout"):
-            stream = "stderr"
+            raise ValueError(f"Invalid PY_LOG_STREAM value: {stream}")
 
-        fmt = env.get("PY_LOG_FMT", "%(asctime)s %(levelname)s %(name)s: %(message)s")
-        datefmt = env.get("PY_LOG_DATEFMT", "%Y-%m-%d %H:%M:%S")
+        fmt = Env.PY_LOG_FMT.get(DEFAULT_PY_LOG_FMT, env)
+        datefmt = Env.PY_LOG_DATEFMT.get(DEFAULT_PY_LOG_DATEFMT, env)
 
-        disable_existing = _parse_bool(env.get("PY_LOG_DISABLE_EXISTING", "0"))
+        disable_existing = parse_bool(Env.PY_LOG_DISABLE_EXISTING.get("0", env))
 
         return cls(
             directives=directives,
@@ -129,10 +130,10 @@ def merge_env_into_dict_config(
     out.setdefault("version", 1)
     out["disable_existing_loggers"] = bool(env.disable_existing_loggers)
 
-    formatters = _ensure_mutable_mapping(out, "formatters")
-    handlers = _ensure_mutable_mapping(out, "handlers")
-    loggers = _ensure_mutable_mapping(out, "loggers")
-    root = _ensure_mutable_mapping(out, "root")
+    formatters = ensure_mutable_mapping(out, "formatters")
+    handlers = ensure_mutable_mapping(out, "handlers")
+    loggers = ensure_mutable_mapping(out, "loggers")
+    root = ensure_mutable_mapping(out, "root")
 
     # Install a default console handler + formatter, unless user already has something.
     # We use stable names so users can reference/override them in YAML.
@@ -175,41 +176,10 @@ def apply_env_logging(
     logging.config.dictConfig(cfg)
 
 
-def _ensure_mutable_mapping(d: dict[str, Any], key: str) -> MutableMapping[str, Any]:
-    """Given a dict `d`, ensure it has a mutable mapping at key `key`.
-
-    Args:
-        d: A dict to modify in place.
-        key: A key in `d` that should be a dict or mapping.
-            If not, we create one.
-            If it's not a dict, we copy to a new dict.
-
-    Returns:
-        The dict or mapping at `d[key]`, which is guaranteed to be mutable.
-    """
-    v = d.get(key)
-    if v is None:
-        m: dict[str, Any] = {}
-        d[key] = m
-        return m
-    if isinstance(v, dict):
-        m2 = dict(v)
-        d[key] = m2
-        return m2
-    # If user passed a non-dict mapping, copy to dict.
-    m2 = dict(cast(Mapping[str, Any], v))
-    d[key] = m2
-    return m2
-
-
-def _parse_bool(s: str) -> bool:
-    return s.strip().lower() in {"1", "true", "yes", "y", "on"}
-
-
 def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, Any]:
     match style:
         case LogStyle.JSON:
-            _require_python_json_logger()
+            require_python_json_logger()
             return {
                 "()": "pythonjsonlogger.json.JsonFormatter",
                 "format": "%(levelname)s %(name)s %(message)s %(asctime)s",
@@ -233,15 +203,3 @@ def _make_console_handler_dict(env: EnvLoggingConfig, style: LogStyle, formatter
         "stream": stream_ref,
     }
     return base
-
-
-def _require_python_json_logger() -> None:
-    try:
-        import importlib
-
-        importlib.import_module("pythonjsonlogger.json")
-    except ImportError as exc:  # pragma: no cover - exercised in integration paths
-        raise RuntimeError(
-            "LogStyle.JSON requires optional dependency 'python-json-logger'. "
-            "Install with `pip install logging-conf[json]` or add python-json-logger to your dependencies."
-        ) from exc

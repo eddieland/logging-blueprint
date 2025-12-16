@@ -7,11 +7,10 @@ and parses it into a structured form.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from typing import NamedTuple
 
 
-@dataclass(frozen=True, slots=True)
-class ParsedDirectives:
+class ParsedDirectives(NamedTuple):
     """Parsed form of directives.
 
     - default_level_name: e.g. "INFO"
