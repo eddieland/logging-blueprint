@@ -75,7 +75,8 @@ class EnvLoggingConfig:
         fmt = Env.PY_LOG_FMT.get(DEFAULT_PY_LOG_FMT, env)
         datefmt = Env.PY_LOG_DATEFMT.get(DEFAULT_PY_LOG_DATEFMT, env)
 
-        disable_existing = parse_bool(Env.PY_LOG_DISABLE_EXISTING.get("0", env))
+        disable_existing_raw = Env.PY_LOG_DISABLE_EXISTING.get("0", env)
+        disable_existing = parse_bool(disable_existing_raw)
 
         return cls(
             directives=directives,
@@ -91,7 +92,7 @@ def build_dict_config_from_env(
     env: EnvLoggingConfig | None = None,
     *,
     base: Mapping[str, Any] | None = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a new dictConfig dict from env (optionally merging into a base config).
 
     - If base is provided, we copy it and overlay env choices.
@@ -100,8 +101,10 @@ def build_dict_config_from_env(
     if env is None:
         env = EnvLoggingConfig.from_env()
 
-    base_cfg: dict[str, Any] = dict(base) if base is not None else {}
-    merged = merge_env_into_dict_config(base_cfg, env)
+    if not base:
+        base = {}
+
+    merged = merge_env_into_dict_config(base, env)
     return merged
 
 
@@ -123,8 +126,8 @@ def merge_env_into_dict_config(
 
     style = resolve_style(env.style)
 
-    # Start with a deep-ish copy for the top-level keys we touch.
-    out: Dict[str, Any] = dict(config)
+    # Start with a shallow copy for the top-level keys we touch.
+    out: dict[str, Any] = dict(config)
 
     # Ensure baseline dictConfig structure exists.
     out.setdefault("version", 1)
