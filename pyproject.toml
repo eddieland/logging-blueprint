@@ -1,24 +1,26 @@
 [project]
 name = "logging-conf"
-description = "changeme"
+description = "Environment-driven configuration for Python’s standard library `logging` module."
 authors = [
     { name="Edward Jones", email="e@eddie.land" },
 ]
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.11,<4.0"
+requires-python = ">=3.10,<4.0"
 dynamic = ["version"]
 dependencies = []
 
 # https://pypi.org/classifiers/
 # Adjust as needed:
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 2 - Pre-Alpha",
+    # "Development Status :: 4 - Beta",
     # "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
