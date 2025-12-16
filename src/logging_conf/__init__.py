@@ -8,11 +8,18 @@ Contributors are welcome to make _justifiable_ breaking changes to the package a
 
 from __future__ import annotations
 
-from logging_conf.conf import EnvLoggingConfig, LogStyle, build_dict_config_from_env, merge_env_into_dict_config
+from logging_conf.conf import (
+    EnvLoggingConfig,
+    LogStyle,
+    apply_env_logging,
+    build_dict_config_from_env,
+    merge_env_into_dict_config,
+)
 
 # Module-level re-exports
 # These serve to provide a simple, consistent API for the package.
 __all__ = (
+    "apply_env_logging",
     "build_dict_config_from_env",
     "EnvLoggingConfig",
     "LogStyle",
