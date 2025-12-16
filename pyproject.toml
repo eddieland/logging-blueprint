@@ -34,9 +34,8 @@ Repository = "https://github.com/eddieland/logging-conf"
 # Homepage = "https://..."
 # Documentation = "https://..."
 
-[project.scripts]
-# Add script entry points here:
-logging-conf = "logging_conf:main"
+[project.optional-dependencies]
+json = ["python-json-logger>=3.2.0"]
 
 [dependency-groups]
 dev = [
@@ -147,3 +146,6 @@ testpaths = [
 ]
 norecursedirs = []
 filterwarnings = []
+markers = [
+    "json_extra: requires the optional python-json-logger extra",
+]

@@ -7,6 +7,12 @@ changes to this test suite).
 
 from __future__ import annotations
 
+import io
+import json
+import logging
+
+import pytest
+
 from logging_conf.conf import (
     EnvLoggingConfig,
     LogStyle,
@@ -14,6 +20,7 @@ from logging_conf.conf import (
     merge_env_into_dict_config,
     parse_directives,
 )
+from logging_conf.formatter.python_json import PythonJsonLoggerFormatter
 
 
 def test_parse_directives_handles_defaults_and_modules() -> None:
@@ -85,3 +92,42 @@ def test_build_dict_config_from_env_respects_base_without_mutation() -> None:
     assert built["handlers"]["existing"]["class"] == "logging.NullHandler"
     assert built["root"]["level"] == "WARNING"
     assert built["version"] == 1
+
+
+@pytest.mark.json_extra
+def test_json_formatter_is_exposed_in_dict_config() -> None:
+    pytest.importorskip("pythonjsonlogger")
+    cfg = build_dict_config_from_env(EnvLoggingConfig(directives="info", style=LogStyle.JSON))
+
+    formatter_cfg = cfg["formatters"]["envlog"]
+    assert formatter_cfg["()"] == "logging_conf.formatter.python_json.PythonJsonLoggerFormatter"
+
+
+@pytest.mark.json_extra
+def test_python_json_logger_formatter_shape() -> None:
+    pytest.importorskip("pythonjsonlogger")
+    logger = logging.getLogger("test_json_formatter")
+    old_handlers = list(logger.handlers)
+    old_level = logger.level
+    old_propagate = logger.propagate
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    formatter = PythonJsonLoggerFormatter()
+    handler.setFormatter(formatter)
+    logger.handlers = [handler]
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    try:
+        logger.info("hello %s", "world", extra={"user": "alice"})
+    finally:
+        logger.handlers = old_handlers
+        logger.setLevel(old_level)
+        logger.propagate = old_propagate
+
+    payload = json.loads(stream.getvalue())
+    assert payload["message"] == "hello world"
+    assert payload["levelname"] == "INFO"
+    assert payload["name"] == "test_json_formatter"
+    assert payload["user"] == "alice"
+    assert "asctime" in payload

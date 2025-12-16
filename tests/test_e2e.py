@@ -17,8 +17,12 @@ import sys
 from pathlib import Path
 from subprocess import run
 
+import pytest
 
+
+@pytest.mark.json_extra
 def test_apply_env_logging_emits_json_with_extras(tmp_path: Path) -> None:
+    pytest.importorskip("pythonjsonlogger")
     script_src = Path(__file__).parent / "resources" / "examples" / "apply_env_logging.py"
     script_dst = tmp_path / "apply_env_logging.py"
     script_dst.write_text(script_src.read_text())
@@ -51,12 +55,12 @@ def test_apply_env_logging_emits_json_with_extras(tmp_path: Path) -> None:
 
     first, second = (json.loads(line) for line in lines)
 
-    assert first["level"] == "INFO"
-    assert first["logger"] == "demo"
-    assert first["msg"] == "hello world"
-    assert first["extra"]["request_id"] == "abc123"
+    assert first["levelname"] == "INFO"
+    assert first["name"] == "demo"
+    assert first["message"] == "hello world"
+    assert first["request_id"] == "abc123"
 
-    assert second["level"] == "ERROR"
-    assert second["logger"] == "demo"
-    assert second["msg"] == "boom"
-    assert second["extra"]["user_id"] == 42
+    assert second["levelname"] == "ERROR"
+    assert second["name"] == "demo"
+    assert second["message"] == "boom"
+    assert second["user_id"] == 42
