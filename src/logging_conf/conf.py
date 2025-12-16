@@ -22,8 +22,6 @@ from typing import (
 
 from logging_conf.formatter.pretty import ColorExtraFormatter
 
-_PYTHON_JSON_FORMATTER_PATH = "logging_conf.formatter.python_json.PythonJsonLoggerFormatter"
-
 try:
     from typing import Self
 except ImportError:  # pragma: no cover
@@ -318,7 +316,11 @@ def _normalize_level_name(raw: str) -> str:
 def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, Any]:
     if style == LogStyle.JSON:
         _require_python_json_logger()
-        return {"()": _PYTHON_JSON_FORMATTER_PATH}
+        # Use the library formatter directly; format string selects common fields.
+        return {
+            "()": "pythonjsonlogger.json.JsonFormatter",
+            "format": "%(levelname)s %(name)s %(message)s %(asctime)s",
+        }
     if style == LogStyle.COLOR:
         return {
             "()": f"{ColorExtraFormatter.__module__}.{ColorExtraFormatter.__qualname__}",
@@ -343,7 +345,7 @@ def _require_python_json_logger() -> None:
     try:
         import importlib
 
-        importlib.import_module("pythonjsonlogger")
+        importlib.import_module("pythonjsonlogger.json")
     except ImportError as exc:  # pragma: no cover - exercised in integration paths
         raise RuntimeError(
             "LogStyle.JSON requires optional dependency 'python-json-logger'. "

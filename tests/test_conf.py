@@ -20,7 +20,6 @@ from logging_conf.conf import (
     merge_env_into_dict_config,
     parse_directives,
 )
-from logging_conf.formatter.python_json import PythonJsonLoggerFormatter
 
 
 def test_parse_directives_handles_defaults_and_modules() -> None:
@@ -100,19 +99,21 @@ def test_json_formatter_is_exposed_in_dict_config() -> None:
     cfg = build_dict_config_from_env(EnvLoggingConfig(directives="info", style=LogStyle.JSON))
 
     formatter_cfg = cfg["formatters"]["envlog"]
-    assert formatter_cfg["()"] == "logging_conf.formatter.python_json.PythonJsonLoggerFormatter"
+    assert formatter_cfg["()"] == "pythonjsonlogger.json.JsonFormatter"
 
 
 @pytest.mark.json_extra
 def test_python_json_logger_formatter_shape() -> None:
     pytest.importorskip("pythonjsonlogger")
+    from pythonjsonlogger.json import JsonFormatter
+
     logger = logging.getLogger("test_json_formatter")
     old_handlers = list(logger.handlers)
     old_level = logger.level
     old_propagate = logger.propagate
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
-    formatter = PythonJsonLoggerFormatter()
+    formatter = JsonFormatter("%(levelname)s %(name)s %(message)s %(asctime)s")
     handler.setFormatter(formatter)
     logger.handlers = [handler]
     logger.setLevel(logging.INFO)
