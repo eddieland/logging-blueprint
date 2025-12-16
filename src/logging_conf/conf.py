@@ -20,6 +20,9 @@ from typing import (
     cast,
 )
 
+from logging_conf.formatter.json import JsonExtraFormatter
+from logging_conf.formatter.pretty import ColorExtraFormatter
+
 try:
     from typing import Self
 except ImportError:  # pragma: no cover
@@ -263,7 +266,9 @@ def _ensure_mutable_mapping(d: dict[str, Any], key: str) -> MutableMapping[str, 
         d[key] = m
         return m
     if isinstance(v, dict):
-        return v
+        m2 = dict(v)
+        d[key] = m2
+        return m2
     # If user passed a non-dict mapping, copy to dict.
     m2 = dict(cast(Mapping[str, Any], v))
     d[key] = m2
@@ -311,9 +316,13 @@ def _normalize_level_name(raw: str) -> str:
 
 def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, Any]:
     if style == LogStyle.JSON:
-        return {"()": f"{__name__}.JsonExtraFormatter"}
+        return {"()": f"{JsonExtraFormatter.__module__}.{JsonExtraFormatter.__qualname__}"}
     if style == LogStyle.COLOR:
-        return {"()": f"{__name__}.ColorExtraFormatter", "format": env.fmt, "datefmt": env.datefmt}
+        return {
+            "()": f"{ColorExtraFormatter.__module__}.{ColorExtraFormatter.__qualname__}",
+            "format": env.fmt,
+            "datefmt": env.datefmt,
+        }
     return {"format": env.fmt, "datefmt": env.datefmt}
 
 
