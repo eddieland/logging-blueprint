@@ -20,7 +20,7 @@ from typing import (
     cast,
 )
 
-from logging_conf.formatter.pretty import ColorExtraFormatter
+from logging_conf.formatter.pretty import PrettyFormatter
 
 try:
     from typing import Self
@@ -323,7 +323,7 @@ def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, An
         }
     if style == LogStyle.COLOR:
         return {
-            "()": f"{ColorExtraFormatter.__module__}.{ColorExtraFormatter.__qualname__}",
+            "()": f"{PrettyFormatter.__module__}.{PrettyFormatter.__qualname__}",
             "format": env.fmt,
             "datefmt": env.datefmt,
         }

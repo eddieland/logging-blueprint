@@ -1,4 +1,25 @@
-"""Provides the `ColorExtraFormatter` class, a "pretty" formatter."""
+"""Human-friendly formatter with level colors and appended extras.
+
+Use ``PrettyFormatter`` when logs are primarily read by people on a TTY:
+- it colors messages by level when stderr/stdout is a TTY, and leaves output untouched otherwise
+- it appends any non-standard `extra` fields as ``key=value`` pairs so contextual data stays visible
+
+Example dictConfig entry:
+
+```
+{
+    "formatters": {
+        "pretty": {
+            "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+            "()": "logging_conf.formatter.pretty.PrettyFormatter",
+        }
+    }
+}
+```
+
+This is aimed at human-friendly displays; use a structured formatter instead when machine parsing is required.
+"""
 
 from __future__ import annotations
 
@@ -9,16 +30,11 @@ import sys
 from logging_conf.formatter.utils import extract_extras
 
 
-class ColorExtraFormatter(logging.Formatter):
-    """Pretty formatter.
-
-    This formatter:
-    - colors by level (ANSI)
-    - appends extra= fields (non-stdlib keys) as key=value pairs
-    """
+class PrettyFormatter(logging.Formatter):
+    """Colorizes human-readable logs and preserves contextual extras."""
 
     def __init__(self, fmt: str, datefmt: str) -> None:
-        """Initialize an instance of `ColorExtraFormatter`."""
+        """Initialize an instance of `PrettyFormatter`."""
         super().__init__(fmt=fmt, datefmt=datefmt)
 
     def format(self, record: logging.LogRecord) -> str:
