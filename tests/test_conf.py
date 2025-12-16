@@ -15,25 +15,17 @@ import pytest
 
 from logging_conf.conf import (
     EnvLoggingConfig,
-    LogStyle,
     build_dict_config_from_env,
     merge_env_into_dict_config,
-    parse_directives,
 )
-
-
-def test_parse_directives_handles_defaults_and_modules() -> None:
-    directives = parse_directives("debug,myapp.db=warn,myapp.api=error,INFO")
-
-    assert directives.default_level_name == "INFO"
-    assert directives.module_levels == (("myapp.db", "WARNING"), ("myapp.api", "ERROR"))
+from logging_conf.styles import LogStyle
 
 
 def test_env_logging_config_from_env_parses_and_defaults() -> None:
     env_cfg = EnvLoggingConfig.from_env(
         {
             "PY_LOG": " ",
-            "PY_LOG_STYLE": "color",
+            "PY_LOG_STYLE": "pretty",
             "PY_LOG_STREAM": "stdout",
             "PY_LOG_FMT": "%(levelname)s:%(message)s",
             "PY_LOG_DATEFMT": "%H:%M:%S",
@@ -42,7 +34,7 @@ def test_env_logging_config_from_env_parses_and_defaults() -> None:
     )
 
     assert env_cfg.directives == "info"
-    assert env_cfg.style == LogStyle.COLOR
+    assert env_cfg.style == LogStyle.PRETTY
     assert env_cfg.stream == "stdout"
     assert env_cfg.fmt == "%(levelname)s:%(message)s"
     assert env_cfg.datefmt == "%H:%M:%S"
@@ -95,7 +87,6 @@ def test_build_dict_config_from_env_respects_base_without_mutation() -> None:
 
 @pytest.mark.json_extra
 def test_json_formatter_is_exposed_in_dict_config() -> None:
-    pytest.importorskip("pythonjsonlogger")
     cfg = build_dict_config_from_env(EnvLoggingConfig(directives="info", style=LogStyle.JSON))
 
     formatter_cfg = cfg["formatters"]["envlog"]
@@ -104,7 +95,6 @@ def test_json_formatter_is_exposed_in_dict_config() -> None:
 
 @pytest.mark.json_extra
 def test_python_json_logger_formatter_shape() -> None:
-    pytest.importorskip("pythonjsonlogger")
     from pythonjsonlogger.json import JsonFormatter
 
     logger = logging.getLogger("test_json_formatter")

@@ -5,45 +5,25 @@ from __future__ import annotations
 import logging
 import logging.config
 import os
-import sys
 from dataclasses import dataclass
-from enum import Enum
 from typing import (
     Any,
     Dict,
     Final,
     Mapping,
     MutableMapping,
-    Optional,
     Sequence,
-    Tuple,
     cast,
 )
 
+from logging_conf.directives import parse_directives
 from logging_conf.formatter.pretty import PrettyFormatter
+from logging_conf.styles import LogStyle, parse_style, resolve_style
 
 try:
     from typing import Self
 except ImportError:  # pragma: no cover
     from typing_extensions import Self
-
-
-# -----------------------------
-# Public types
-# -----------------------------
-
-
-class LogStyle(str, Enum):
-    """Enumeration of logging styles supported by this module."""
-
-    #: Plain text, no colors or JSON.
-    PLAIN = "plain"
-    #: Colored output, for human-friendly console output.
-    COLOR = "color"
-    #: Structured JSON output, for machine-friendly logging.
-    JSON = "json"
-    #: Automatically choose style based on environment.
-    AUTO = "auto"
 
 
 @dataclass(frozen=True)
@@ -85,7 +65,7 @@ class EnvLoggingConfig:
             directives = "info"
 
         style_raw = env.get("PY_LOG_STYLE", "auto").strip().lower()
-        style = _parse_style(style_raw)
+        style = parse_style(style_raw)
 
         stream = env.get("PY_LOG_STREAM", "stderr").strip().lower()
         if stream not in ("stderr", "stdout"):
@@ -104,11 +84,6 @@ class EnvLoggingConfig:
             datefmt=datefmt,
             disable_existing_loggers=disable_existing,
         )
-
-
-# -----------------------------
-# Public API
-# -----------------------------
 
 
 def build_dict_config_from_env(
@@ -145,7 +120,7 @@ def merge_env_into_dict_config(
     if env is None:
         env = EnvLoggingConfig.from_env()
 
-    style = _resolve_style(env.style)
+    style = resolve_style(env.style)
 
     # Start with a deep-ish copy for the top-level keys we touch.
     out: Dict[str, Any] = dict(config)
@@ -200,53 +175,6 @@ def apply_env_logging(
     logging.config.dictConfig(cfg)
 
 
-# -----------------------------
-# Rust-like directive parsing
-# -----------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class ParsedDirectives:
-    """Parsed form of Rust-like directives.
-
-    - default_level_name: e.g. "INFO"
-    - module_levels: list of ("pkg.sub", "DEBUG")
-    """
-
-    default_level_name: Optional[str]
-    module_levels: Tuple[Tuple[str, str], ...]
-
-
-def parse_directives(directives: str) -> ParsedDirectives:
-    """Parse "info,myapp.db=debug,urllib3=warning" like env_logger.
-
-    Rules:
-      - Comma-separated directives
-      - Each directive is either:
-          level
-          module=level
-      - First bare "level" becomes the default root level (last bare wins)
-    """
-    default_level: Optional[str] = None
-    module_levels: list[tuple[str, str]] = []
-
-    for raw in directives.split(","):
-        item = raw.strip()
-        if not item:
-            continue
-
-        if "=" in item:
-            mod, lvl = item.split("=", 1)
-            mod = mod.strip()
-            lvl_name = _normalize_level_name(lvl.strip())
-            if mod:
-                module_levels.append((mod, lvl_name))
-        else:
-            default_level = _normalize_level_name(item)
-
-    return ParsedDirectives(default_level_name=default_level, module_levels=tuple(module_levels))
-
-
 def _ensure_mutable_mapping(d: dict[str, Any], key: str) -> MutableMapping[str, Any]:
     """Given a dict `d`, ensure it has a mutable mapping at key `key`.
 
@@ -278,56 +206,22 @@ def _parse_bool(s: str) -> bool:
     return s.strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
-def _parse_style(s: str) -> LogStyle:
-    try:
-        return LogStyle(s)
-    except ValueError:
-        return LogStyle.AUTO
-
-
-def _resolve_style(style: LogStyle) -> LogStyle:
-    if style != LogStyle.AUTO:
-        return style
-
-    # AUTO heuristic: prefer JSON when running in k8s or when stdout is not a TTY.
-    if "KUBERNETES_SERVICE_HOST" in os.environ:
-        return LogStyle.JSON
-    if not sys.stderr.isatty() and not sys.stdout.isatty():
-        return LogStyle.JSON
-    return LogStyle.COLOR
-
-
-def _normalize_level_name(raw: str) -> str:
-    x = raw.strip().upper()
-    aliases: dict[str, str] = {
-        "WARN": "WARNING",
-        "ERR": "ERROR",
-        "CRIT": "CRITICAL",
-        "FATAL": "CRITICAL",
-        "TRACE": "DEBUG",  # stdlib doesn't have TRACE by default
-    }
-    x = aliases.get(x, x)
-    # Validate, fall back to INFO
-    if logging.getLevelName(x) == f"Level {x}":  # unknown string
-        return "INFO"
-    return x
-
-
 def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, Any]:
-    if style == LogStyle.JSON:
-        _require_python_json_logger()
-        # Use the library formatter directly; format string selects common fields.
-        return {
-            "()": "pythonjsonlogger.json.JsonFormatter",
-            "format": "%(levelname)s %(name)s %(message)s %(asctime)s",
-        }
-    if style == LogStyle.COLOR:
-        return {
-            "()": f"{PrettyFormatter.__module__}.{PrettyFormatter.__qualname__}",
-            "format": env.fmt,
-            "datefmt": env.datefmt,
-        }
-    return {"format": env.fmt, "datefmt": env.datefmt}
+    match style:
+        case LogStyle.JSON:
+            _require_python_json_logger()
+            return {
+                "()": "pythonjsonlogger.json.JsonFormatter",
+                "format": "%(levelname)s %(name)s %(message)s %(asctime)s",
+            }
+        case LogStyle.PRETTY:
+            return {
+                "()": f"{PrettyFormatter.__module__}.{PrettyFormatter.__qualname__}",
+                "format": env.fmt,
+                "datefmt": env.datefmt,
+            }
+        case _:
+            return {"format": env.fmt, "datefmt": env.datefmt}
 
 
 def _make_console_handler_dict(env: EnvLoggingConfig, style: LogStyle, formatter_name: str) -> dict[str, Any]:

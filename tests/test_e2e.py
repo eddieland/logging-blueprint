@@ -21,9 +21,8 @@ import pytest
 
 
 @pytest.mark.json_extra
-def test_apply_env_logging_emits_json_with_extras(tmp_path: Path) -> None:
-    pytest.importorskip("pythonjsonlogger")
-    script_src = Path(__file__).parent / "resources" / "examples" / "apply_env_logging.py"
+def test_apply_env_logging_emits_json_with_extras(tmp_path: Path, examples_dir: Path) -> None:
+    script_src = examples_dir / "apply_env_logging.py"
     script_dst = tmp_path / "apply_env_logging.py"
     script_dst.write_text(script_src.read_text())
 
