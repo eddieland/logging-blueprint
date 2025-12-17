@@ -37,6 +37,14 @@ logging_conf.apply_env_logging()
 This reads logging configuration from environment variables and applies it directly
 to Python’s standard library logging system.
 
+## Examples
+
+Run the demo scripts with `uv run` to see the library in action:
+
+- `uv run python examples/basic_quickstart.py` — minimal quick start using env-driven config
+- `PY_LOG_STREAM=stdout PY_LOG_STYLE=plain uv run python examples/devops_cli_demo.py` — DevOps-style CLI mixing stdout and logs
+- `PY_LOG=debug PY_LOG_STREAM=stdout PY_LOG_STYLE=plain uv run python examples/asgi_app_demo.py` — tiny ASGI app emitting request lifecycle logs
+
 ## Environment Variables
 
 The following environment variables are supported:

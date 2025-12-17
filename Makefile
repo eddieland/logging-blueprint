@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-SOURCE_DIRS := src tests
+SOURCE_DIRS := src tests examples
 DOC_FILES := README.md
 
 ### Makefile
