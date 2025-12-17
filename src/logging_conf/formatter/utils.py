@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from collections.abc import Set
 from typing import Any, Final
 
@@ -82,3 +83,31 @@ def require_python_json_logger() -> None:
             "Install with `pip install logging-conf[json]` or add python-json-logger to your dependencies."
         )
         raise RuntimeError(msg) from exc
+
+
+def colorize(levelno: int, s: str) -> str:
+    """Apply ANSI color codes to an entire string based on level when a TTY is available."""
+    code = _color_code(levelno)
+    if code is None:
+        return s
+    return f"\x1b[{code}m{s}\x1b[0m"
+
+
+def colorize_token(levelno: int, token: str) -> str:
+    """Apply ANSI color to a specific token, leaving surrounding text untouched."""
+    code = _color_code(levelno)
+    if code is None:
+        return token
+    return f"\x1b[{code}m{token}\x1b[0m"
+
+
+def _color_code(levelno: int) -> str | None:
+    if not (sys.stderr.isatty() or sys.stdout.isatty()):
+        return None
+    if levelno >= logging.ERROR:
+        return "31"  # red
+    if levelno >= logging.WARNING:
+        return "33"  # yellow
+    if levelno >= logging.INFO:
+        return "32"  # green
+    return "36"  # cyan

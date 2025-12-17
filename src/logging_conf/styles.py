@@ -1,8 +1,11 @@
 """Style-related utilities for logging-conf."""
 
+import logging
 import os
 import sys
 from enum import Enum
+
+logger = logging.getLogger(__name__)
 
 
 class LogStyle(str, Enum):
@@ -12,6 +15,8 @@ class LogStyle(str, Enum):
     PLAIN = "plain"
     #: Colored output, for human-friendly console output.
     PRETTY = "pretty"
+    #: Logfmt key=value output, human-friendly and parsable.
+    LOGFMT = "logfmt"
     #: Structured JSON output, for machine-friendly logging.
     JSON = "json"
     #: Automatically choose style based on environment.
@@ -27,9 +32,15 @@ def parse_style(s: str) -> LogStyle:
         >>> parse_style("pretty")
         <LogStyle.PRETTY: 'pretty'>
     """
+    normalized = s.strip().lower()
+    aliases = {"color": LogStyle.PRETTY}
+    if normalized in aliases:
+        return aliases[normalized]
+
     try:
-        return LogStyle(s)
+        return LogStyle(normalized)
     except ValueError:
+        logger.error("Unrecognized log style %r, defaulting to AUTO", normalized)
         return LogStyle.AUTO
 
 

@@ -18,6 +18,7 @@ from logging_conf.conf import (
     build_dict_config_from_env,
     merge_env_into_dict_config,
 )
+from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT
 from logging_conf.styles import LogStyle
 
 
@@ -91,6 +92,14 @@ def test_json_formatter_is_exposed_in_dict_config() -> None:
 
     formatter_cfg = cfg["formatters"]["envlog"]
     assert formatter_cfg["()"] == "pythonjsonlogger.json.JsonFormatter"
+
+
+def test_logfmt_formatter_is_exposed_in_dict_config() -> None:
+    cfg = build_dict_config_from_env(EnvLoggingConfig(directives="info", style=LogStyle.LOGFMT))
+
+    formatter_cfg = cfg["formatters"]["envlog"]
+    assert formatter_cfg["()"] == "logging_conf.formatter.logfmt.LogfmtFormatter"
+    assert formatter_cfg["format"] == LOGFMT_DEFAULT_FMT
 
 
 @pytest.mark.json_extra

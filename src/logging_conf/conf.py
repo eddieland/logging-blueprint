@@ -16,6 +16,7 @@ from typing import (
 
 from logging_conf.directives import parse_directives
 from logging_conf.env import Env, parse_bool
+from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
 from logging_conf.formatter.pretty import PrettyFormatter
 from logging_conf.formatter.utils import require_python_json_logger
 from logging_conf.styles import LogStyle, parse_style, resolve_style
@@ -38,9 +39,9 @@ class EnvLoggingConfig:
 
     Main knobs:
       - directives: Rust-like filter string (module=level, default level, comma-separated)
-      - style: plain|color|json|auto
+      - style: plain|pretty|logfmt|json|auto
       - stream: stdout|stderr (for the console handler)
-      - fmt/datefmt: for plain/color formatting
+      - fmt/datefmt: for plain/pretty/logfmt formatting
       - disable_existing_loggers: logging.dictConfig flag
     """
 
@@ -186,6 +187,13 @@ def _make_formatter_dict(env: EnvLoggingConfig, style: LogStyle) -> dict[str, An
             return {
                 "()": "pythonjsonlogger.json.JsonFormatter",
                 "format": "%(levelname)s %(name)s %(message)s %(asctime)s",
+            }
+        case LogStyle.LOGFMT:
+            fmt = env.fmt if env.fmt != DEFAULT_PY_LOG_FMT else LOGFMT_DEFAULT_FMT
+            return {
+                "()": f"{LogfmtFormatter.__module__}.{LogfmtFormatter.__qualname__}",
+                "format": fmt,
+                "datefmt": env.datefmt,
             }
         case LogStyle.PRETTY:
             return {

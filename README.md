@@ -49,14 +49,14 @@ Run the demo scripts with `uv run` to see the library in action:
 
 The following environment variables are supported:
 
-| Variable                  | Description                                     |
-| ------------------------- | ----------------------------------------------- |
-| `PY_LOG`                  | Logging directives (e.g. `info,myapp=debug`)    |
-| `PY_LOG_STYLE`            | Output style (`plain`, `color`, `json`, `auto`) |
-| `PY_LOG_STREAM`           | Output stream (`stdout` or `stderr`)            |
-| `PY_LOG_FMT`              | Log format string (plain/color styles)          |
-| `PY_LOG_DATEFMT`          | Datetime format string                          |
-| `PY_LOG_DISABLE_EXISTING` | Disable existing loggers (`1` or `0`)           |
+| Variable                  | Description                                                |
+| ------------------------- | ---------------------------------------------------------- |
+| `PY_LOG`                  | Logging directives (e.g. `info,myapp=debug`)               |
+| `PY_LOG_STYLE`            | Output style (`plain`, `pretty`, `logfmt`, `json`, `auto`) |
+| `PY_LOG_STREAM`           | Output stream (`stdout` or `stderr`)                       |
+| `PY_LOG_FMT`              | Log format string (plain/pretty/logfmt styles)             |
+| `PY_LOG_DATEFMT`          | Datetime format string                                     |
+| `PY_LOG_DISABLE_EXISTING` | Disable existing loggers (`1` or `0`)                      |
 
 Exact semantics and defaults are documented in the API reference.
 
@@ -117,7 +117,8 @@ All public APIs are strictly typed.
 `logging-conf` supports multiple output styles:
 
 - **plain** — standard `logging.Formatter`
-- **color** — human-readable output with ANSI colors
+- **pretty** — human-readable output with ANSI colors and extras
+- **logfmt** — key=value output with extras, colorized on TTY
 - **json** — structured JSON suitable for log aggregation
 - **auto** — selects an appropriate style based on environment
 
