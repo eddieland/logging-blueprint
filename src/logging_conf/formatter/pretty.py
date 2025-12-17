@@ -25,9 +25,8 @@ from __future__ import annotations
 
 import logging
 import logging.config
-import sys
 
-from logging_conf.formatter.utils import extract_extras
+from logging_conf.formatter.utils import colorize, extract_extras
 
 
 class PrettyFormatter(logging.Formatter):
@@ -46,19 +45,4 @@ class PrettyFormatter(logging.Formatter):
         extras = extract_extras(record)
         if extras:
             s = f"{s} " + " ".join(f"{k}={v}" for k, v in extras.items())
-        return _colorize(record.levelno, s)
-
-
-def _colorize(levelno: int, s: str) -> str:
-    # ANSI; keep minimal
-    if not (sys.stderr.isatty() or sys.stdout.isatty()):
-        return s
-    if levelno >= logging.ERROR:
-        code = "31"  # red
-    elif levelno >= logging.WARNING:
-        code = "33"  # yellow
-    elif levelno >= logging.INFO:
-        code = "32"  # green
-    else:
-        code = "36"  # cyan
-    return f"\x1b[{code}m{s}\x1b[0m"
+        return colorize(record.levelno, s)
