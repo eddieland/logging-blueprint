@@ -31,6 +31,8 @@ _STD_RECORD_KEYS: Final[Set[str]] = {
     "process",
     "message",
     "asctime",
+    "taskName",
+    "task",
 }
 
 

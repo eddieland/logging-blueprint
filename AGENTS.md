@@ -119,6 +119,11 @@ Always use full type annotations, generics, and other modern practices.
 - You must verify there are zero linter warnings/errors or test failures before
   considering any task complete.
 
+- To exercise tests on other Python versions locally (without touching the project venv):
+  - Install the interpreter once: `uv python install 3.13` (or another version in range).
+  - Run tests in isolation: `uv run --isolated --python 3.13 pytest -m "not json_extra"` or full `uv run --isolated --python 3.13 pytest`.
+  - For JSON-marked tests, include the extra: `uv run --isolated --extra json --python 3.13 pytest -m json_extra`.
+
 ## General Development Practices
 
 - Be sure to resolve the mypy (strict) type checker errors as you develop and make
