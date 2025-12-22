@@ -212,6 +212,8 @@ x is 5`. That is redundant.
   working directories for those subprocess runs so the repo stays untouched.
 - Avoid pytest’s `monkeypatch`; prefer `from unittest import mock` with context managers
   to keep patch scope tight.
+- When behavior depends on environment (TTY detection, env vars, platform), mock those
+  checks in tests so results are deterministic across local runs, CI, and Codex sandboxes.
 
 - DO NOT write trivial tests that test something we know already works, like
   instantiating a Pydantic object.
