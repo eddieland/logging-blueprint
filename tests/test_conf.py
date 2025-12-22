@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import logging
+from unittest import mock
 
 import pytest
 
@@ -78,7 +79,8 @@ def test_build_dict_config_from_env_respects_base_without_mutation() -> None:
     base = {"handlers": {"existing": {"class": "logging.NullHandler"}}}
     env_cfg = EnvLoggingConfig(directives="warning")
 
-    built = build_dict_config_from_env(env_cfg, base=base)
+    with mock.patch("sys.stderr.isatty", return_value=True), mock.patch("sys.stdout.isatty", return_value=True):
+        built = build_dict_config_from_env(env_cfg, base=base)
 
     assert base == {"handlers": {"existing": {"class": "logging.NullHandler"}}}
     assert built["handlers"]["existing"]["class"] == "logging.NullHandler"
