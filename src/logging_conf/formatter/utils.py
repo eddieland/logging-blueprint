@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 from collections.abc import Set
 from typing import Any, Final
@@ -87,25 +88,39 @@ def require_python_json_logger() -> None:
         raise RuntimeError(msg) from exc
 
 
-def colorize(levelno: int, s: str) -> str:
-    """Apply ANSI color codes to an entire string based on level when a TTY is available."""
-    code = _color_code(levelno)
+def use_colors(color: bool | None) -> bool:
+    """Resolve whether color is enabled based on explicit config, env, and TTY."""
+    if color is not None:
+        return color
+    if "NO_COLOR" in os.environ:
+        return False
+    return sys.stderr.isatty() or sys.stdout.isatty()
+
+
+def colorize(levelno: int, s: str, color_enabled: bool) -> str:
+    """Apply ANSI color codes to an entire string based on level when enabled."""
+    code = _color_code(levelno) if color_enabled else None
     if code is None:
         return s
     return f"\x1b[{code}m{s}\x1b[0m"
 
 
-def colorize_token(levelno: int, token: str) -> str:
+def colorize_token(levelno: int, token: str, color_enabled: bool) -> str:
     """Apply ANSI color to a specific token, leaving surrounding text untouched."""
-    code = _color_code(levelno)
+    code = _color_code(levelno) if color_enabled else None
     if code is None:
         return token
     return f"\x1b[{code}m{token}\x1b[0m"
 
 
-def _color_code(levelno: int) -> str | None:
-    if not (sys.stderr.isatty() or sys.stdout.isatty()):
-        return None
+def dim_token(token: str, color_enabled: bool) -> str:
+    """Apply ANSI dim styling to a token when enabled."""
+    if not color_enabled:
+        return token
+    return f"\x1b[90m{token}\x1b[0m"
+
+
+def _color_code(levelno: int) -> str:
     if levelno >= logging.ERROR:
         return "31"  # red
     if levelno >= logging.WARNING:

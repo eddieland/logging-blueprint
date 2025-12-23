@@ -154,10 +154,7 @@ APIs may change until a stable release is declared.
 
 ## Contributing
 
-Contribution guidelines, development setup, and code style are documented in:
-
-- `CONTRIBUTING.md` _(placeholder)_
-- `DEVELOPMENT.md` _(placeholder)_
+Contribution guidelines, development setup, and code style are documented in: [CONTRIBUTING.md](`CONTRIBUTING.md`).
 
 ## License
 

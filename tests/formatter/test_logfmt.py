@@ -14,7 +14,6 @@ def test_format_includes_extras_without_color_when_not_tty() -> None:
         def __repr__(self) -> str:
             return "NonSerializable"
 
-    formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
     record = logging.LogRecord("demo", logging.INFO, __file__, 123, "hello %s", ("world",), None)
     record.request_id = "abc123"
     record.user_id = 42
@@ -23,8 +22,10 @@ def test_format_includes_extras_without_color_when_not_tty() -> None:
     with (
         mock.patch("sys.stderr.isatty", return_value=False),
         mock.patch("sys.stdout.isatty", return_value=False),
-        mock.patch.object(formatter, "formatTime", return_value="2024-01-02 03:04:05"),
     ):
+        formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
+
+    with mock.patch.object(formatter, "formatTime", return_value="2024-01-02 03:04:05"):
         formatted = formatter.format(record)
 
     expected = (
@@ -35,17 +36,20 @@ def test_format_includes_extras_without_color_when_not_tty() -> None:
 
 
 def test_format_colors_output_when_tty_available() -> None:
-    formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
     record = logging.LogRecord("demo", logging.ERROR, __file__, 123, "boom", (), None)
 
-    with (
-        mock.patch("sys.stderr.isatty", return_value=True),
-        mock.patch("sys.stdout.isatty", return_value=True),
-        mock.patch.object(formatter, "formatTime", return_value="2024-01-02 03:04:05"),
-    ):
+    with mock.patch("sys.stderr.isatty", return_value=True), mock.patch("sys.stdout.isatty", return_value=True):
+        formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
+
+    with mock.patch.object(formatter, "formatTime", return_value="2024-01-02 03:04:05"):
         formatted = formatter.format(record)
 
-    assert formatted == 'ts="2024-01-02 03:04:05" level=\x1b[31merror\x1b[0m logger=demo msg=boom'
+    assert (
+        formatted == 'ts=\x1b[90m"2024-01-02 03:04:05"\x1b[0m '
+        "level=\x1b[31merror\x1b[0m "
+        "logger=\x1b[90mdemo\x1b[0m "
+        "msg=boom"
+    )
 
 
 def test_format_handles_collections_and_dataclasses() -> None:
@@ -57,7 +61,6 @@ def test_format_handles_collections_and_dataclasses() -> None:
         def __repr__(self) -> str:
             return f"Payload(id={self.id}, label='{self.label}')"
 
-    formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
     record = logging.LogRecord("demo", logging.INFO, __file__, 123, "processing batch", (), None)
     record.payload = Payload(7, "alpha")
     record.attributes = {"count": 2, "nested": {"done": True}}
@@ -70,8 +73,10 @@ def test_format_handles_collections_and_dataclasses() -> None:
     with (
         mock.patch("sys.stderr.isatty", return_value=False),
         mock.patch("sys.stdout.isatty", return_value=False),
-        mock.patch.object(formatter, "formatTime", return_value="2024-01-02T03:04:05"),
     ):
+        formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
+
+    with mock.patch.object(formatter, "formatTime", return_value="2024-01-02T03:04:05"):
         formatted = formatter.format(record)
 
     expected = (
@@ -84,7 +89,6 @@ def test_format_handles_collections_and_dataclasses() -> None:
 
 
 def test_format_quotes_and_escapes_special_characters() -> None:
-    formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
     message = 'multi word with "quotes" and backslash \\ value=42'
     record = logging.LogRecord("demo", logging.WARNING, __file__, 20, message, (), None)
     record.path = r"C:\tmp folder\file.txt"
@@ -94,8 +98,10 @@ def test_format_quotes_and_escapes_special_characters() -> None:
     with (
         mock.patch("sys.stderr.isatty", return_value=False),
         mock.patch("sys.stdout.isatty", return_value=False),
-        mock.patch.object(formatter, "formatTime", return_value="2024-02-03T04:05:06"),
     ):
+        formatter = LogfmtFormatter(LOGFMT_DEFAULT_FMT, "%H:%M:%S")
+
+    with mock.patch.object(formatter, "formatTime", return_value="2024-02-03T04:05:06"):
         formatted = formatter.format(record)
 
     expected = (

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Final
 
-from logging_conf.formatter.utils import colorize_token, extract_extras
+from logging_conf.formatter.utils import colorize_token, dim_token, extract_extras, use_colors
 
 LOGFMT_DEFAULT_FMT: Final = "ts=%(asctime)s level=%(levelname)s logger=%(name)s msg=%(message)s"
 
@@ -13,17 +13,18 @@ LOGFMT_DEFAULT_FMT: Final = "ts=%(asctime)s level=%(levelname)s logger=%(name)s 
 class LogfmtFormatter(logging.Formatter):
     """Emit logfmt-style lines while preserving extras."""
 
-    def __init__(self, fmt: str, datefmt: str) -> None:
+    def __init__(self, fmt: str, datefmt: str, color: bool | None = None) -> None:
         """Initialize the formatter."""
         super().__init__(fmt=fmt, datefmt=datefmt)
+        self._color_enabled = use_colors(color)
 
     def format(self, record: logging.LogRecord) -> str:
         """Render a log record as a logfmt string."""
         timestamp = self.formatTime(record, self.datefmt)
         base_parts = [
-            f"ts={_format_value(timestamp)}",
-            f"level={colorize_token(record.levelno, _format_value(record.levelname.lower()))}",
-            f"logger={_format_value(record.name)}",
+            f"ts={dim_token(_format_value(timestamp), self._color_enabled)}",
+            f"level={colorize_token(record.levelno, _format_value(record.levelname.lower()), self._color_enabled)}",
+            f"logger={dim_token(_format_value(record.name), self._color_enabled)}",
             f"msg={_format_value(record.getMessage())}",
         ]
 

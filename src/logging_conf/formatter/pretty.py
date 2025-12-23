@@ -1,7 +1,7 @@
 """Human-friendly formatter with level colors and appended extras.
 
 Use ``PrettyFormatter`` when logs are primarily read by people on a TTY:
-- it colors messages by level when stderr/stdout is a TTY, and leaves output untouched otherwise
+- it colors messages by level when enabled, and leaves output untouched otherwise
 - it appends any non-standard `extra` fields as ``key=value`` pairs so contextual data stays visible
 
 Example dictConfig entry:
@@ -26,15 +26,16 @@ from __future__ import annotations
 import logging
 import logging.config
 
-from logging_conf.formatter.utils import colorize, extract_extras
+from logging_conf.formatter.utils import colorize, extract_extras, use_colors
 
 
 class PrettyFormatter(logging.Formatter):
     """Colorizes human-readable logs and preserves contextual extras."""
 
-    def __init__(self, fmt: str, datefmt: str) -> None:
+    def __init__(self, fmt: str, datefmt: str, color: bool | None = None) -> None:
         """Initialize an instance of `PrettyFormatter`."""
         super().__init__(fmt=fmt, datefmt=datefmt)
+        self._color_enabled = use_colors(color)
 
     def format(self, record: logging.LogRecord) -> str:
         """Format a log record.
@@ -45,4 +46,4 @@ class PrettyFormatter(logging.Formatter):
         extras = extract_extras(record)
         if extras:
             s = f"{s} " + " ".join(f"{k}={v}" for k, v in extras.items())
-        return colorize(record.levelno, s)
+        return colorize(record.levelno, s, self._color_enabled)
