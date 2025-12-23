@@ -43,6 +43,27 @@ def test_env_logging_config_from_env_parses_and_defaults() -> None:
     assert env_cfg.disable_existing_loggers is True
 
 
+def test_env_logging_config_from_env_respects_prefix() -> None:
+    env_cfg = EnvLoggingConfig.from_env(
+        {
+            "MY_APP": "info",
+            "MY_APP_STYLE": "plain",
+            "MY_APP_STREAM": "stderr",
+            "MY_APP_FMT": "%(message)s",
+            "MY_APP_DATEFMT": "%Y",
+            "MY_APP_DISABLE_EXISTING": "0",
+        },
+        prefix="MY_APP_",
+    )
+
+    assert env_cfg.directives == "info"
+    assert env_cfg.style == LogStyle.PLAIN
+    assert env_cfg.stream == "stderr"
+    assert env_cfg.fmt == "%(message)s"
+    assert env_cfg.datefmt == "%Y"
+    assert env_cfg.disable_existing_loggers is False
+
+
 def test_merge_env_into_dict_config_installs_defaults_without_mutation() -> None:
     base = {
         "handlers": {"existing": {"class": "logging.NullHandler"}},

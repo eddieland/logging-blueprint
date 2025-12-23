@@ -15,7 +15,7 @@ from typing import (
 )
 
 from logging_conf.directives import parse_directives
-from logging_conf.env import Env, parse_bool
+from logging_conf.env import DEFAULT_ENV_PREFIX, Env, parse_bool
 from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
 from logging_conf.formatter.pretty import PrettyFormatter
 from logging_conf.formatter.utils import require_python_json_logger
@@ -53,30 +53,36 @@ class EnvLoggingConfig:
     disable_existing_loggers: bool = False
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] | None = None) -> Self:
+    def from_env(
+        cls,
+        env: Mapping[str, str] | None = None,
+        *,
+        prefix: str = DEFAULT_ENV_PREFIX,
+    ) -> Self:
         """Create an EnvLoggingConfig from environment variables.
 
         This reads from os.environ by default, but you can also pass in a custom mapping.
 
         Args:
             env: Optional custom mapping of env vars to values. If None, we use os.environ.
+            prefix: Prefix for environment variable names. Defaults to `PY_LOG_`.
 
         Returns:
             An EnvLoggingConfig object, populated with values from the environment.
         """
-        directives = Env.PY_LOG.get("", env).strip()
+        directives = Env.PY_LOG.get("", env, prefix=prefix).strip()
 
-        style_raw = Env.PY_LOG_STYLE.get("auto", env).strip().lower()
+        style_raw = Env.PY_LOG_STYLE.get("auto", env, prefix=prefix).strip().lower()
         style = parse_style(style_raw)
 
-        stream = Env.PY_LOG_STREAM.get(DEFAULT_PY_LOG_STREAM, env).strip().lower()
+        stream = Env.PY_LOG_STREAM.get(DEFAULT_PY_LOG_STREAM, env, prefix=prefix).strip().lower()
         if stream not in ("stderr", "stdout"):
-            raise ValueError(f"Invalid PY_LOG_STREAM value: {stream}")
+            raise ValueError(f"Invalid {Env.PY_LOG_STREAM.key(prefix=prefix)} value: {stream}")
 
-        fmt = Env.PY_LOG_FMT.get(DEFAULT_PY_LOG_FMT, env)
-        datefmt = Env.PY_LOG_DATEFMT.get(DEFAULT_PY_LOG_DATEFMT, env)
+        fmt = Env.PY_LOG_FMT.get(DEFAULT_PY_LOG_FMT, env, prefix=prefix)
+        datefmt = Env.PY_LOG_DATEFMT.get(DEFAULT_PY_LOG_DATEFMT, env, prefix=prefix)
 
-        disable_existing_raw = Env.PY_LOG_DISABLE_EXISTING.get("0", env)
+        disable_existing_raw = Env.PY_LOG_DISABLE_EXISTING.get("0", env, prefix=prefix)
         disable_existing = parse_bool(disable_existing_raw)
 
         return cls(
@@ -93,14 +99,24 @@ def build_dict_config_from_env(
     env: EnvLoggingConfig | None = None,
     *,
     base: Mapping[str, Any] | None = None,
+    prefix: str = DEFAULT_ENV_PREFIX,
 ) -> dict[str, Any]:
     """Create a new dictConfig dict from env (optionally merging into a base config).
 
     - If base is provided, we copy it and overlay env choices.
     - Return type is Dict[str, Any] because logging's dictConfig schema is extensible.
+    - `prefix` is used only when `env` is not provided.
+
+    Args:
+        env: The env logging settings to merge in. If None, we read from os.environ
+        base: A base dictConfig-style mapping to merge into. If None, we start with an empty dict.
+        prefix: Prefix for environment variable names. Defaults to `PY_LOG_`.
+
+    Returns:
+        A new dict with the merged configuration.
     """
     if env is None:
-        env = EnvLoggingConfig.from_env()
+        env = EnvLoggingConfig.from_env(prefix=prefix)
 
     if not base:
         base = {}
@@ -112,6 +128,8 @@ def build_dict_config_from_env(
 def merge_env_into_dict_config(
     config: Mapping[str, Any],
     env: EnvLoggingConfig | None = None,
+    *,
+    prefix: str = DEFAULT_ENV_PREFIX,
 ) -> dict[str, Any]:
     """Merge env logging settings into an existing dictConfig-style mapping.
 
@@ -120,10 +138,18 @@ def merge_env_into_dict_config(
       - arbitrary dict configs
       - programmatically built configs
 
-    We return a new dict and do not mutate `config`.
+    We return a new dict and do not mutate `config`. `prefix` is used only when `env` is not provided.
+
+    Args:
+        config: The base dictConfig-style mapping to merge into.
+        env: The env logging settings to merge in. If None, we read from os.environ.
+        prefix: Prefix for environment variable names. Defaults to `PY_LOG_`.
+
+    Returns:
+        A new dict with the merged configuration.
     """
     if env is None:
-        env = EnvLoggingConfig.from_env()
+        env = EnvLoggingConfig.from_env(prefix=prefix)
 
     style = resolve_style(env.style)
 
@@ -141,8 +167,8 @@ def merge_env_into_dict_config(
 
     # Install a default console handler + formatter, unless user already has something.
     # We use stable names so users can reference/override them in YAML.
-    formatter_name: Final[str] = "envlog"
-    handler_name: Final[str] = "envlog_console"
+    formatter_name = "envlog"
+    handler_name = "envlog_console"
 
     if formatter_name not in formatters:
         formatters[formatter_name] = _make_formatter_dict(env, style)
@@ -174,9 +200,18 @@ def apply_env_logging(
     env: EnvLoggingConfig | None = None,
     *,
     base: Mapping[str, Any] | None = None,
+    prefix: str = DEFAULT_ENV_PREFIX,
 ) -> None:
-    """One-liner: merge env config into base (if any) and call logging.config.dictConfig."""
-    cfg = build_dict_config_from_env(env, base=base)
+    """One-liner: merge env config into base (if any) and call logging.config.dictConfig.
+
+    `prefix` is used only when `env` is not provided.
+
+    Args:
+        env: The env logging settings to merge in. If None, we read from os.environ.
+        base: A base dictConfig-style mapping to merge into. If None, we start with an empty dict.
+        prefix: Prefix for environment variable names. Defaults to `PY_LOG_`.
+    """
+    cfg = build_dict_config_from_env(env, base=base, prefix=prefix)
     logging.config.dictConfig(cfg)
 
 

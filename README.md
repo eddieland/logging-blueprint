@@ -60,6 +60,19 @@ The following environment variables are supported:
 
 Exact semantics and defaults are documented in the API reference.
 
+### Custom Prefixes
+
+You can customize the environment variable prefix when reading config. The default
+prefix is `PY_LOG_`, which maps to variables like `PY_LOG` and `PY_LOG_STYLE`.
+
+```python
+import logging_conf
+
+logging_conf.apply_env_logging(prefix="MY_APP_")
+```
+
+This maps to `MY_APP`, `MY_APP_STYLE`, `MY_APP_STREAM`, and so on.
+
 ## Rust-Style Logging Directives
 
 `PY_LOG` follows a Rust-inspired directive format:

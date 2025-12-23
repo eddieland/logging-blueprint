@@ -14,6 +14,7 @@ from logging_conf.conf import (
     build_dict_config_from_env,
     merge_env_into_dict_config,
 )
+from logging_conf.directives import parse_directives
 from logging_conf.styles import LogStyle
 
 # Module-level re-exports
@@ -24,4 +25,5 @@ __all__ = (
     "EnvLoggingConfig",
     "LogStyle",
     "merge_env_into_dict_config",
+    "parse_directives",
 )
