@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-SOURCE_DIRS := src tests examples
+SOURCE_DIRS := src tests benchmarks examples
 DOC_FILES := README.md
 
 ### Makefile
@@ -28,9 +28,20 @@ lint: ## Run linters, formatters, and type checks
 	uv run ruff format $(SOURCE_DIRS)
 	uv run mypy --config-file pyproject.toml $(SOURCE_DIRS)
 
+.PHONY: build
+build: ## Build wheel
+	uv build --wheel
+
+.PHONY: all
+all: lint test build ## Run high-level verification (lint, test, build)
+
 .PHONY: test
 test: ## Run tests
 	uv run pytest
+
+.PHONY: bench
+bench: ## Run microbenchmarks (pyperf)
+	uv run python benchmarks/bench_logging_conf.py
 
 .PHONY: fmt
 fmt: ## Format code

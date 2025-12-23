@@ -39,13 +39,14 @@ json = ["python-json-logger>=3.2.0"]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.5",
-    "pytest-sugar>=1.0.0",
-    "ruff>=0.11.9",
     "codespell>=2.4.1",
-    "rich>=14.0.0",
     "mypy>=1.14.1",
-    "funlog>=0.2.1",
+    "pyperf>=2.7.0",
+    "pytest-cov>=7.0.0",
+    "pytest-sugar>=1.0.0",
+    "pytest>=8.3.5",
+    "rich>=14.0.0",
+    "ruff>=0.11.9",
 ]
 
 # Dynamic versioning from:
@@ -109,6 +110,20 @@ docstring-code-line-length = 88    # Max line length for code blocks in docstrin
 [tool.ruff.lint.per-file-ignores]
 # Disable specific docstring rules for test files
 "tests/*" = [
+    # D100: Missing module docstring
+    "D100",
+    # D101: Missing class docstring
+    "D101",
+    # D102: Missing method docstring
+    "D102",
+    # D103: Missing function docstring
+    "D103",
+    # D104: Missing package docstring
+    "D104",
+    # D107: Missing docstring in __init__
+    "D107"
+]
+"benchmarks/*" = [
     # D100: Missing module docstring
     "D100",
     # D101: Missing class docstring
