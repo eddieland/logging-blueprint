@@ -1,6 +1,6 @@
-"""Unit test for logging_conf/directives.py."""
+"""Unit test for logging_blueprint/directives.py."""
 
-from logging_conf.directives import parse_directives
+from logging_blueprint.directives import parse_directives
 
 
 def test_parse_directives_handles_defaults_and_modules() -> None:

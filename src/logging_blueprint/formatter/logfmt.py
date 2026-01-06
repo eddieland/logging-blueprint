@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Final
 
-from logging_conf.formatter.utils import colorize_token, dim_token, extract_extras, use_colors
+from logging_blueprint.formatter.utils import colorize_token, dim_token, extract_extras, use_colors
 
 LOGFMT_DEFAULT_FMT: Final = "ts=%(asctime)s level=%(levelname)s logger=%(name)s msg=%(message)s"
 

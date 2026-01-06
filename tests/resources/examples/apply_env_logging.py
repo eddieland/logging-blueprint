@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from logging_conf.conf import apply_env_logging
+from logging_blueprint.conf import apply_env_logging
 
 
 def main() -> None:

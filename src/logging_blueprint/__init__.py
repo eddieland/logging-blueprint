@@ -8,13 +8,13 @@ Contributors are welcome to make _justifiable_ breaking changes to the package a
 
 from __future__ import annotations
 
-from logging_conf.conf import (
+from logging_blueprint.conf import (
     EnvLoggingConfig,
     apply_env_logging,
     build_dict_config_from_env,
     merge_env_into_dict_config,
 )
-from logging_conf.styles import LogStyle
+from logging_blueprint.styles import LogStyle
 
 # Module-level re-exports
 # These serve to provide a simple, consistent API for the package.

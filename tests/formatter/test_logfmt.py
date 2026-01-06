@@ -1,4 +1,4 @@
-"""Unit tests for logging_conf/formatter/logfmt.py."""
+"""Unit tests for logging_blueprint/formatter/logfmt.py."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 from dataclasses import dataclass
 from unittest import mock
 
-from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
+from logging_blueprint.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
 
 
 def test_format_includes_extras_without_color_when_not_tty() -> None:

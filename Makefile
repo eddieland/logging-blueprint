@@ -41,7 +41,7 @@ test: ## Run tests
 
 .PHONY: bench
 bench: ## Run microbenchmarks (pyperf)
-	uv run python benchmarks/bench_logging_conf.py
+	uv run python benchmarks/bench_logging_blueprint.py
 
 .PHONY: fmt
 fmt: ## Format code

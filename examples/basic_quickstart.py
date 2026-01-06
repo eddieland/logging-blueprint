@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 
-import logging_conf
+import logging_blueprint
 
 
 def main() -> None:
@@ -13,7 +13,7 @@ def main() -> None:
     os.environ.setdefault("PY_LOG", "info,example.basic=debug")
     os.environ.setdefault("PY_LOG_STYLE", "pretty")
 
-    logging_conf.apply_env_logging()
+    logging_blueprint.apply_env_logging()
 
     logger = logging.getLogger("example.basic")
     logger.debug("Loaded configuration from environment", extra={"config_source": "env"})

@@ -12,7 +12,7 @@ Example dictConfig entry:
         "pretty": {
             "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
             "datefmt": "%Y-%m-%d %H:%M:%S",
-            "()": "logging_conf.formatter.pretty.PrettyFormatter",
+            "()": "logging_blueprint.formatter.pretty.PrettyFormatter",
         }
     }
 }
@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 import logging.config
 
-from logging_conf.formatter.utils import colorize, extract_extras, use_colors
+from logging_blueprint.formatter.utils import colorize, extract_extras, use_colors
 
 
 class PrettyFormatter(logging.Formatter):
