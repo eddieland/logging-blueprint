@@ -1,10 +1,10 @@
-# logging-conf
+# logging-blueprint
 
 > Environment-driven configuration for Python’s standard library `logging` module.
 
 ## Overview
 
-`logging-conf` is a small, stdlib-first library for configuring Python’s built-in
+`logging-blueprint` is a small, stdlib-first library for configuring Python’s built-in
 [`logging`](https://docs.python.org/3/library/logging.html) module using environment variables.
 
 The library is designed to be:
@@ -14,14 +14,14 @@ The library is designed to be:
 - **Non-invasive** — augments existing logging configurations instead of replacing them
 - **Strictly typed** — intended for use in modern, typed Python codebases
 
-`logging-conf` does **not** introduce a new logging framework.
+`logging-blueprint` does **not** introduce a new logging framework.
 It exists solely to make configuration of the standard library logging system easier,
 more composable, and more production-friendly.
 
 ## Installation
 
 ```bash
-pip install logging-conf
+pip install logging-blueprint
 ```
 
 _(Exact installation instructions may change depending on distribution method.)_
@@ -76,7 +76,7 @@ This maps directly onto Python logger names.
 
 ## Using With Existing `dictConfig` / YAML
 
-`logging-conf` is designed to work alongside existing logging configurations.
+`logging-blueprint` is designed to work alongside existing logging configurations.
 
 ```python
 import logging.config
@@ -114,7 +114,7 @@ All public APIs are strictly typed.
 
 ## Output Styles
 
-`logging-conf` supports multiple output styles:
+`logging-blueprint` supports multiple output styles:
 
 - **plain** — standard `logging.Formatter`
 - **pretty** — human-readable output with ANSI colors and extras

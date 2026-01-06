@@ -83,7 +83,7 @@ def require_python_json_logger() -> None:
     except ImportError as exc:  # pragma: no cover - exercised in integration paths
         msg = (
             "LogStyle.JSON requires optional dependency 'python-json-logger'. "
-            "Install with `pip install logging-conf[json]` or add python-json-logger to your dependencies."
+            "Install with `pip install logging-blueprint[json]` or add python-json-logger to your dependencies."
         )
         raise RuntimeError(msg) from exc
 

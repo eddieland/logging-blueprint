@@ -1,5 +1,5 @@
 [project]
-name = "logging-conf"
+name = "logging-blueprint"
 description = "Environment-driven configuration for Python’s standard library `logging` module."
 authors = [
     { name="Edward Jones", email="e@eddie.land" },
@@ -30,7 +30,7 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/eddieland/logging-conf"
+Repository = "https://github.com/eddieland/logging-blueprint"
 # Homepage = "https://..."
 # Documentation = "https://..."
 

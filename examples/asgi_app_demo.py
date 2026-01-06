@@ -1,4 +1,4 @@
-"""Minimal ASGI-style app demonstrating logging-conf in an async context."""
+"""Minimal ASGI-style app demonstrating logging-blueprint in an async context."""
 
 from __future__ import annotations
 

@@ -1,1 +1,1 @@
-"""Benchmark suite for logging-conf."""
+"""Benchmark suite for logging-blueprint."""

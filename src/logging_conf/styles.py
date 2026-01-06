@@ -1,4 +1,4 @@
-"""Style-related utilities for logging-conf."""
+"""Style-related utilities for logging-blueprint."""
 
 import logging
 import os

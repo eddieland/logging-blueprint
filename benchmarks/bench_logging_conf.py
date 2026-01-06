@@ -1,4 +1,4 @@
-"""Microbenchmarks for logging-conf initialization and formatter usage."""
+"""Microbenchmarks for logging-blueprint initialization and formatter usage."""
 
 from __future__ import annotations
 
