@@ -1,4 +1,4 @@
-"""Unit tests for logging_conf/formatter/pretty.py."""
+"""Unit tests for logging_blueprint/formatter/pretty.py."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 import os
 from unittest import mock
 
-from logging_conf.formatter.pretty import PrettyFormatter
+from logging_blueprint.formatter.pretty import PrettyFormatter
 
 
 def test_format_appends_extras_without_color_when_not_tty() -> None:

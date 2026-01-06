@@ -69,7 +69,7 @@ bump = true
 
 [tool.hatch.build.targets.wheel]
 # The source location for the package.
-packages = ["src/logging_conf"]
+packages = ["src/logging_blueprint"]
 
 [tool.ruff]
 line-length = 120

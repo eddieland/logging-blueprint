@@ -29,9 +29,9 @@ _(Exact installation instructions may change depending on distribution method.)_
 ## Quick Start
 
 ```python
-import logging_conf
+import logging_blueprint
 
-logging_conf.apply_env_logging()
+logging_blueprint.apply_env_logging()
 ```
 
 This reads logging configuration from environment variables and applies it directly
@@ -80,13 +80,13 @@ This maps directly onto Python logger names.
 
 ```python
 import logging.config
-import logging_conf
+import logging_blueprint
 
 base_config = {
     # existing dictConfig-style configuration
 }
 
-config = logging_conf.merge_env_into_dict_config(base_config)
+config = logging_blueprint.merge_env_into_dict_config(base_config)
 logging.config.dictConfig(config)
 ```
 

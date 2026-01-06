@@ -14,13 +14,13 @@ from typing import (
     cast,
 )
 
-from logging_conf.directives import parse_directives
-from logging_conf.env import Env, parse_bool
-from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
-from logging_conf.formatter.pretty import PrettyFormatter
-from logging_conf.formatter.utils import require_python_json_logger
-from logging_conf.styles import LogStyle, parse_style, resolve_style
-from logging_conf.types import ensure_mutable_mapping
+from logging_blueprint.directives import parse_directives
+from logging_blueprint.env import Env, parse_bool
+from logging_blueprint.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
+from logging_blueprint.formatter.pretty import PrettyFormatter
+from logging_blueprint.formatter.utils import require_python_json_logger
+from logging_blueprint.styles import LogStyle, parse_style, resolve_style
+from logging_blueprint.types import ensure_mutable_mapping
 
 try:
     from typing import Self

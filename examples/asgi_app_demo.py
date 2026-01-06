@@ -8,7 +8,7 @@ import os
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-import logging_conf
+import logging_blueprint
 
 logger = logging.getLogger("example.asgi")
 
@@ -21,7 +21,7 @@ def configure_logging() -> None:
     os.environ.setdefault("PY_LOG", "info,example.asgi=debug")
     os.environ.setdefault("PY_LOG_STYLE", "pretty")
     os.environ.setdefault("PY_LOG_STREAM", "stderr")
-    logging_conf.apply_env_logging()
+    logging_blueprint.apply_env_logging()
 
 
 async def app(scope: dict[str, Any], receive: ASGIReceive, send: ASGISend) -> None:

@@ -6,7 +6,7 @@ import logging
 import os
 from collections.abc import Iterable
 
-import logging_conf
+import logging_blueprint
 
 
 def configure_logging() -> logging.Logger:
@@ -15,7 +15,7 @@ def configure_logging() -> logging.Logger:
     os.environ.setdefault("PY_LOG_STYLE", "pretty")
     os.environ.setdefault("PY_LOG_STREAM", "stderr")
 
-    logging_conf.apply_env_logging()
+    logging_blueprint.apply_env_logging()
     return logging.getLogger("example.devops")
 
 

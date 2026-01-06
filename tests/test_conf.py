@@ -1,4 +1,4 @@
-"""Unit tests for logging_conf/conf.py.
+"""Unit tests for logging_blueprint/conf.py.
 
 NOTE: This package is **EXPERIMENTAL** and breaking changes should be expected, even to "public" interfaces.
 Contributors are welcome to make _justifiable_ breaking changes to the package as-needed (along with accompanying
@@ -14,16 +14,16 @@ from unittest import mock
 
 import pytest
 
-from logging_conf.conf import (
+from logging_blueprint.conf import (
     EnvLoggingConfig,
     build_dict_config_from_env,
     merge_env_into_dict_config,
 )
-from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT
-from logging_conf.styles import LogStyle
+from logging_blueprint.formatter.logfmt import LOGFMT_DEFAULT_FMT
+from logging_blueprint.styles import LogStyle
 
 
-def test_env_logging_config_from_env_parses_and_defaults() -> None:
+def test_env_logging_blueprintig_from_env_parses_and_defaults() -> None:
     env_cfg = EnvLoggingConfig.from_env(
         {
             "PY_LOG": " ",
@@ -100,7 +100,7 @@ def test_logfmt_formatter_is_exposed_in_dict_config() -> None:
     cfg = build_dict_config_from_env(EnvLoggingConfig(directives="info", style=LogStyle.LOGFMT))
 
     formatter_cfg = cfg["formatters"]["envlog"]
-    assert formatter_cfg["()"] == "logging_conf.formatter.logfmt.LogfmtFormatter"
+    assert formatter_cfg["()"] == "logging_blueprint.formatter.logfmt.LogfmtFormatter"
     assert formatter_cfg["format"] == LOGFMT_DEFAULT_FMT
 
 

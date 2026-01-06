@@ -10,10 +10,10 @@ from typing import Final
 
 import pyperf  # type: ignore[import-untyped]
 
-from logging_conf import EnvLoggingConfig, apply_env_logging
-from logging_conf.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
-from logging_conf.formatter.pretty import PrettyFormatter
-from logging_conf.styles import LogStyle
+from logging_blueprint import EnvLoggingConfig, apply_env_logging
+from logging_blueprint.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
+from logging_blueprint.formatter.pretty import PrettyFormatter
+from logging_blueprint.styles import LogStyle
 
 DEFAULT_PLAIN_FMT: Final = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 DEFAULT_DATEFMT: Final = "%Y-%m-%d %H:%M:%S"

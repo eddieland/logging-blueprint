@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from logging_conf.styles import LogStyle, parse_style
+from logging_blueprint.styles import LogStyle, parse_style
 
 
 def test_parse_style_accepts_logfmt() -> None:
