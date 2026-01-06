@@ -1,7 +1,7 @@
-"""'End-to-end' tests for the logging-conf package.
+"""'End-to-end' tests for the logging-blueprint package.
 
-These tests seek to exercise the core public API of the logging-conf package. They are based on 'examples', which
-are simple Python scripts that use some portions of the logging-conf package. The tests run these scripts and check
+These tests seek to exercise the core public API of the logging-blueprint package. They are based on 'examples', which
+are simple Python scripts that use some portions of the logging-blueprint package. The tests run these scripts and check
 their outputs to ensure they behave as expected.
 
 NOTE: This package is **EXPERIMENTAL** and breaking changes should be expected, even to "public" interfaces.

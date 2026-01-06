@@ -1,6 +1,6 @@
 """Environment-driven configuration for Python’s standard library logging module.
 
-This is the root of the `logging-conf` package.
+This is the root of the `logging-blueprint` package.
 
 NOTE: This package is **EXPERIMENTAL** and breaking changes should be expected, even to "public" interfaces.
 Contributors are welcome to make _justifiable_ breaking changes to the package as-needed.

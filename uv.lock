@@ -219,7 +219,7 @@ wheels = [
 ]
 
 [[package]]
-name = "logging-conf"
+name = "logging-blueprint"
 source = { editable = "." }
 
 [package.optional-dependencies]
