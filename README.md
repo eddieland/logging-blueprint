@@ -3,7 +3,7 @@
 [![CI](https://github.com/eddieland/logging-blueprint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eddieland/logging-blueprint/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/logging-blueprint)](https://pypi.org/project/logging-blueprint/)
 [![Python versions](https://img.shields.io/pypi/pyversions/logging-blueprint)](https://pypi.org/project/logging-blueprint/)
-[![License](https://img.shields.io/github/license/eddieland/logging-blueprint)](LICENSE)
+[![License](https://img.shields.io/github/license/eddieland/logging-blueprint)](https://github.com/eddieland/logging-blueprint/blob/main/LICENSE)
 
 > Environment-driven configuration for Python’s standard library `logging` module.
 
