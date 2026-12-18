@@ -29,8 +29,6 @@ more composable, and more production-friendly.
 pip install logging-blueprint
 ```
 
-_(Exact installation instructions may change depending on distribution method.)_
-
 ## Quick Start
 
 ```python
@@ -159,10 +157,8 @@ APIs may change until a stable release is declared.
 
 ## Contributing
 
-Contribution guidelines, development setup, and code style are documented in: [CONTRIBUTING.md](`CONTRIBUTING.md`).
+Contribution guidelines, development setup, and code style are documented in: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Licensed under the **MIT License**.
-
-See `LICENSE` for details.
+[MIT](LICENSE)
