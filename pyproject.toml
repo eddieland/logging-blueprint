@@ -6,6 +6,7 @@ authors = [
 ]
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10,<4.0"
 dynamic = ["version"]
 dependencies = []
@@ -30,9 +31,9 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/eddieland/logging-blueprint"
 Repository = "https://github.com/eddieland/logging-blueprint"
-# Homepage = "https://..."
-# Documentation = "https://..."
+Issues = "https://github.com/eddieland/logging-blueprint/issues"
 
 [project.optional-dependencies]
 json = ["python-json-logger>=3.2.0"]
