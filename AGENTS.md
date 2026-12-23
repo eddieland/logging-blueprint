@@ -23,8 +23,8 @@ Always use `uv` to run code and manage dependencies (`uv sync`, `uv run`, `uv ad
 ## How to work
 
 - Work on a branch and open a pull request; never push to `main`. One concern per pull request, kept small.
-- Pull requests are squash-merged, so the title becomes the commit on `main`: write one a person can read, with a
-  conventional commit prefix.
+- Pull requests are squash-merged, so the title (or a single commit's subject) becomes the commit on `main`: give both
+  the same words, ones a person can read, with a conventional commit prefix.
 - Before you open one, run `make lint` and `make test`: no lint warning, no type error, no failing test. Say in it what
   changed, how you checked it and what you could not check.
 - Open it as a draft. A fresh reviewer (an agent that did not write it) reads the diff, and its findings are settled,
@@ -45,17 +45,21 @@ Always use `uv` to run code and manage dependencies (`uv sync`, `uv run`, `uv ad
   needs it is marked `json_extra`: CI runs the rest with `-m "not json_extra"`.
 - Python 3.10 is supported, but mypy checks for 3.11, so only the tests catch what 3.10 does not have.
 - `typing_extensions` comes with the dev tools only and is not a dependency of the package: code in `src/` that needs it
-  at run time, `@override` on Python 3.10 or 3.11 included, needs the dependency added first.
+  at run time, `@override` on Python 3.10 or 3.11 included, needs the dependency added first. Do not add a
+  dependency for this without asking.
 
 ## Conventions the linter does not check
 
 - Absolute imports only (`from logging_blueprint.env import Env`), and `from __future__ import annotations` in every
   file with types.
-- Always use `@override` on a method that overrides one of a base class.
+- Always use `@override` on a method that overrides one of a base class (see `typing_extensions` under Traps).
+- Never import `Optional`: write `str | None`, `list[str]`, `dict[str, int]`. Take `Callable` and the like from
+  `collections.abc`.
 - Never change or drop an existing comment, docstring or log statement unless it is directly part of the fix, or the
   user asked for a cleanup.
 - A comment says why, never what the code already shows or what you just changed. No numbered steps, no decorated
   headings, no emojis or special characters such as ① or –.
+- No emojis in output unless they mark success or failure.
 - A docstring gives context and pitfalls, not what the names and types say. List arguments and return values only when
   they are not obvious.
 - Never put a multi-line string flush against the left margin: use `textwrap.dedent`.
