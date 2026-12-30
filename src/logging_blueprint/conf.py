@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import logging
 import logging.config
+import sys
 from dataclasses import dataclass
 from typing import (
+    TYPE_CHECKING,
     Any,
     Dict,
     Final,
@@ -22,9 +24,10 @@ from logging_blueprint.formatter.utils import require_python_json_logger
 from logging_blueprint.styles import LogStyle, parse_style, resolve_style
 from logging_blueprint.types import ensure_mutable_mapping
 
-try:
+# Only an annotation uses Self, so Python 3.10 needs no typing_extensions, which is not a dependency of the package.
+if sys.version_info >= (3, 11):
     from typing import Self
-except ImportError:  # pragma: no cover
+elif TYPE_CHECKING:
     from typing_extensions import Self
 
 DEFAULT_PY_LOG: Final = ""
@@ -132,7 +135,8 @@ def merge_env_into_dict_config(
 
     # Ensure baseline dictConfig structure exists.
     out.setdefault("version", 1)
-    out["disable_existing_loggers"] = bool(env.disable_existing_loggers)
+    # A caller without a type checker may have set 0 or 1.
+    out["disable_existing_loggers"] = bool(env.disable_existing_loggers)  # pyrefly: ignore[unnecessary-type-conversion]
 
     formatters = ensure_mutable_mapping(out, "formatters")
     handlers = ensure_mutable_mapping(out, "handlers")

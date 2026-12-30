@@ -10,7 +10,7 @@ feature.
 
 ```sh
 make install                                         # uv sync, with every extra and dev tool
-make lint                                            # codespell, ruff and mypy --strict; it rewrites files
+make lint                                            # codespell, ruff and pyrefly (strict); it rewrites files
 make test                                            # every test
 uv run pytest tests/test_conf.py                     # one file; add -k <name> for one test, -s to see its output
 make build                                           # the wheel
@@ -34,7 +34,7 @@ Always use `uv` to run code and manage dependencies (`uv sync`, `uv run`, `uv ad
   are locked and new behavior is additive. Do not add code for backward compatibility unless the user confirmed that it
   is necessary.
 - Ask the user before you turn off a lint or type checker rule for the whole project in `pyproject.toml`. A
-  `# type: ignore[error-code]` on one line is only for a finding you know is not a real problem and is hard to fix.
+  `# pyrefly: ignore[error-code]` on one line is only for a finding you know is not a real problem and is hard to fix.
 - Never create, move or delete a `v*` tag, and never publish a release: a published GitHub release uploads to PyPI.
 
 ## Traps
@@ -43,16 +43,18 @@ Always use `uv` to run code and manage dependencies (`uv sync`, `uv run`, `uv ad
   run it yourself and commit what it changed.
 - The package has no runtime dependencies. JSON output needs the `json` extra (`python-json-logger`), and a test that
   needs it is marked `json_extra`: CI runs the rest with `-m "not json_extra"`.
-- Python 3.10 is supported, but mypy checks for 3.11, so only the tests catch what 3.10 does not have.
-- `typing_extensions` comes with the dev tools only and is not a dependency of the package: code in `src/` that needs it
-  at run time, `@override` on Python 3.10 or 3.11 included, needs the dependency added first. Do not add a
-  dependency for this without asking.
+- Python 3.10 is supported. pyrefly checks for the Python of the environment, so add `--python-version 3.10` to
+  `uv run pyrefly check` to find what 3.10 does not have; CI checks on every supported Python.
+- `typing_extensions` is not a dependency of the package, and the dev tools bring it on Python 3.10 only, so the tests
+  do not show that an import of it fails for users there. Code in `src/` that needs it at run time, `@override` on
+  Python 3.10 or 3.11 included, needs the dependency added first. Do not add a dependency for this without asking.
 
 ## Conventions the linter does not check
 
 - Absolute imports only (`from logging_blueprint.env import Env`), and `from __future__ import annotations` in every
   file with types.
-- Always use `@override` on a method that overrides one of a base class (see `typing_extensions` under Traps).
+- `@override` belongs on a method that overrides one of a base class. It needs Python 3.12 or `typing_extensions` (see
+  Traps), so until then such a method has `# pyrefly: ignore[missing-override-decorator]`.
 - Never import `Optional`: write `str | None`, `list[str]`, `dict[str, int]`. Take `Callable` and the like from
   `collections.abc`.
 - Never change or drop an existing comment, docstring or log statement unless it is directly part of the fix, or the

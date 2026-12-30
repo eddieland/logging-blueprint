@@ -26,7 +26,7 @@ lint: ## Run linters, formatters, and type checks
 	uv run codespell --write-changes $(SOURCE_DIRS) $(DOC_FILES)
 	uv run ruff check --fix $(SOURCE_DIRS)
 	uv run ruff format $(SOURCE_DIRS)
-	uv run mypy --config-file pyproject.toml $(SOURCE_DIRS)
+	uv run pyrefly check
 
 .PHONY: build
 build: ## Build wheel
@@ -57,6 +57,5 @@ clean: ## Clean up build artifacts and caches
 	-rm -rf dist/
 	-rm -rf *.egg-info/
 	-rm -rf .pytest_cache/
-	-rm -rf .mypy_cache/
 	-rm -rf .venv/
 	-find . -type d -name "__pycache__" -exec rm -rf {} +

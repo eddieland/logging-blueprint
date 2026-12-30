@@ -18,7 +18,7 @@ class LogfmtFormatter(logging.Formatter):
         super().__init__(fmt=fmt, datefmt=datefmt)
         self._color_enabled = use_colors(color)
 
-    def format(self, record: logging.LogRecord) -> str:
+    def format(self, record: logging.LogRecord) -> str:  # pyrefly: ignore[missing-override-decorator]  # needs 3.12
         """Render a log record as a logfmt string."""
         timestamp = self.formatTime(record, self.datefmt)
         base_parts = [
