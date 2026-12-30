@@ -62,6 +62,7 @@ def _normalize_level_name(raw: str) -> str:
     }
     x = aliases.get(x, x)
     # Validate, fall back to INFO
-    if logging.getLevelName(x) == f"Level {x}":  # unknown string
+    # `getLevelNamesMapping`, which replaces this call for a name, needs Python 3.11.
+    if logging.getLevelName(x) == f"Level {x}":  # pyrefly: ignore[deprecated]  # unknown string
         return "INFO"
     return x

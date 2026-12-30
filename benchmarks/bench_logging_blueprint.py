@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
-import pyperf  # type: ignore[import-untyped]
+import pyperf
 
 from logging_blueprint import EnvLoggingConfig, apply_env_logging
 from logging_blueprint.formatter.logfmt import LOGFMT_DEFAULT_FMT, LogfmtFormatter
@@ -25,7 +25,7 @@ class FormattingHandler(logging.Handler):
         super().__init__()
         self.setFormatter(formatter)
 
-    def emit(self, record: logging.LogRecord) -> None:
+    def emit(self, record: logging.LogRecord) -> None:  # pyrefly: ignore[missing-override-decorator]  # needs 3.12
         _ = self.format(record)
 
 

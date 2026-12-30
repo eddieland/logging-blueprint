@@ -135,7 +135,8 @@ def merge_env_into_dict_config(
 
     # Ensure baseline dictConfig structure exists.
     out.setdefault("version", 1)
-    out["disable_existing_loggers"] = bool(env.disable_existing_loggers)
+    # A caller without a type checker may have set 0 or 1.
+    out["disable_existing_loggers"] = bool(env.disable_existing_loggers)  # pyrefly: ignore[unnecessary-type-conversion]
 
     formatters = ensure_mutable_mapping(out, "formatters")
     handlers = ensure_mutable_mapping(out, "handlers")

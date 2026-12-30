@@ -37,7 +37,7 @@ class PrettyFormatter(logging.Formatter):
         super().__init__(fmt=fmt, datefmt=datefmt)
         self._color_enabled = use_colors(color)
 
-    def format(self, record: logging.LogRecord) -> str:
+    def format(self, record: logging.LogRecord) -> str:  # pyrefly: ignore[missing-override-decorator]  # needs 3.12
         """Format a log record.
 
         This function delegates to the superclass, then appends extras. It also applies colorization.

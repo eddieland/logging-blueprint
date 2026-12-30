@@ -41,7 +41,7 @@ json = ["python-json-logger>=3.2.0"]
 [dependency-groups]
 dev = [
     "codespell>=2.4.1",
-    "mypy>=1.14.1",
+    "pyrefly>=1.5.3",
     "pyperf>=2.7.0",
     "pytest-cov>=7.0.0",
     "pytest-sugar>=1.0.0",
@@ -139,13 +139,23 @@ docstring-code-line-length = 88    # Max line length for code blocks in docstrin
     "D107"
 ]
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
-show_error_codes = true
-pretty = true
-warn_unused_configs = true
-files = ["src", "tests"]
+# Strict preset. Tests are a package under the repository root.
+[tool.pyrefly]
+preset = "strict"
+project-includes = ["src", "tests", "benchmarks", "examples"]
+search-path = ["src", "."]
+
+# The preset leaves these off or at `warn`, which passes. mypy's strict mode, the checker before this one, failed on
+# each.
+[tool.pyrefly.errors]
+implicit-reexport = "error"
+incompatible-comparison = "error"
+no-any-return-explicit = "error"
+redundant-cast = "error"
+unannotated-return = "error"
+unreachable = "error"
+untyped-function-decorator = "error"
+unused-type-ignore = "error"
 
 [tool.codespell]
 # Add here as needed:
